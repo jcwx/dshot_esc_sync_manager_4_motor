@@ -21,6 +21,8 @@ ESP32-S3 firmware for reading RC PWM throttle input and driving four DShot ESC o
 
 ## Hardware
 
+![Bench test setup](images/bench-setup.jpg)
+
 - ESP32-S3 development board
 - RC receiver with PWM output (tested with RadioMaster ER5C V2)
 - Four DShot-capable ESCs (tested with AM32 firmware)
