@@ -1,3 +1,5 @@
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
 # DShot ESC Sync Manager - 4 Motor
 
 ESP32-S3 firmware for reading RC PWM throttle input and driving four DShot ESC outputs in synchronized fashion.
