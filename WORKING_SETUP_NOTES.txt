@@ -1,0 +1,100 @@
+SPDX-FileCopyrightText: 2026 dshot_esc_sync_manager_4_motor contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Working setup date: 2026-05-05
+
+Hardware:
+- Transmitter: RadioMaster MT12
+- Receiver: RadioMaster ER5C V2
+- ESP32-S3 input:
+  - ER5C CH2 signal -> ESP32-S3 GPIO8
+  - ER5C GND -> ESP32-S3 GND
+- Steering:
+  - ER5C CH1 -> steering servo
+- ER5C CH2 signal -> ESP32-S3 GPIO8
+- DShot outputs:
+  - GPIO17 -> ESC/motor 1
+  - GPIO18 -> ESC/motor 2
+  - GPIO6  -> ESC/motor 3
+  - GPIO7  -> ESC/motor 4
+
+Important config:
+- ExpressLRS Model Match disabled
+- AM32 Protocol: Auto
+- Car type reverse braking: disabled preferred
+- RMT RX signal_range_max_ns = 3000000
+- RMT RX resolution = 1 MHz
+- DShot baud = 600000
+- DShot throttle:
+  - 0 = stop
+  - 1-47 = special commands, avoid
+  - 48+ = normal throttle
+
+Known working behavior:
+- Steering wheel controls servo on CH1
+- Throttle trigger changes CH2 PWM
+- ESP32 monitor shows RC PWM pulse width changing
+- All four wheels spin from throttle input
+
+Expected working monitor output:
+- Neutral throttle:
+  RC PWM pulse width: about 1500 us
+  Throttle Final: 0
+
+- Forward throttle:
+  RC PWM pulse width: about 1800 us
+  Throttle Final: about 160-190
+
+- All four wheels spin when throttle is advanced.
+
+Direction corrections:
+- Steering direction corrected by reversing/inverting CH1 in Radiomaster/EdgeTX Outputs.
+- Motor forward direction corrected by swapping two phase wires on each motor.
+- ESP32 throttle mapping remains normal: higher PWM pulse width -> higher DShot throttle.
+
+Failsafe behavior:
+- Turning off transmitter at high throttle caused ER5C CH2 to output approximately 1500 us.
+- ESP32 maps 1500 us to DShot 0.
+- In that test, ESP32 did not print FAILSAFE because ER5C continued sending valid neutral PWM.
+- A later receiver link dropout caused ESP32 no-fresh-pulse failsafe to trigger.
+- During no-fresh-pulse failsafe, monitor printed "FAILSAFE" and DShot remained 0.
+
+Current throttle tuning:
+- RC_PWM_DEADBAND_US = 75
+- DSHOT_THROTTLE_MIN = 110
+- DSHOT_THROTTLE_TEST_MAX = 300
+- Observed full throttle input is about 2012-2017 us.
+- Observed full throttle output is about DShot 268-269.
+
+ESC connector unused pins / future use:
+- ESC telemetry: not connected yet; possible future RPM/status telemetry.
+- AMP monitoring: not connected yet; verify voltage range before ESP32 ADC use.
+- Battery voltage monitoring: not connected yet; verify voltage range before ESP32 ADC use.
+- 16V FC output: not connected directly to ESP32; would require buck converter to 5V.
+
+DShot encoder safety:
+- make_dshot_frame() now clamps throttle to 0-2047.
+- Negative throttle values are no longer allowed to wrap into high 11-bit DShot values.
+- Previous negative throttle testing likely caused full-power reverse because negative int values wrapped into the 11-bit throttle field.
+
+DShot 3D probe results:
+- DShot 0: stop
+- DShot 110: slow/cogging forward
+- DShot 300: forward rotation
+- DShot 1048: no rotation / 3D neutral
+- DShot 1200: reverse rotation
+- AM32 3D mode appears to split DShot range around 1048:
+  - 48-1047 = forward
+  - 1048 = neutral
+  - 1049+ = reverse
+
+Reverse implementation:
+- Reverse is enabled through AM32 3D DShot split range.
+- Forward uses DShot 110-300.
+- DShot 1048 is 3D neutral/no rotation.
+- Reverse uses conservative DShot range 1200-1300.
+- Reverse trigger first enters BRAKE_REVERSE with DShot 0.
+- After REVERSE_ARM_TIME_MS, reverse begins.
+- Reverse entry uses slew limiting from DShot 1048 toward target reverse value.
+- Initial bench test showed smoother reverse transition after adding DSHOT_REVERSE_SLEW_STEP.
+- Further tuning should wait until wheels are installed and vehicle is restrained/on blocks.

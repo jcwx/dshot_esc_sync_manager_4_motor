@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 dshot_esc_sync_manager_4_motor contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+CompileFlags:
+  CompilationDatabase: /home/jcwx/eclipse-workspace/dshot_esc_sync_manager_4_motor/build
+  Remove: [-m*, -f*]

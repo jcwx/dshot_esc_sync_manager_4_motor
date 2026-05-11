@@ -1,0 +1,44 @@
+# Build outputs
+build/
+managed_components/
+dependencies.lock
+
+# ESP-IDF generated/local config
+sdkconfig
+sdkconfig.old
+sdkconfig.*.old
+
+# Performance/profiling files
+perf.data
+perf.data.old
+*.prof
+*.gcda
+*.gcno
+
+# CLion / JetBrains
+.idea/
+
+# Eclipse/CDT metadata
+.settings/
+.cproject
+.project
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Python cache/test artifacts
+__pycache__/
+.pytest_cache/
+*.pyc
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Backup files that might have been created
+sdkconfig.before_esp32s3
