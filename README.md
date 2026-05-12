@@ -24,6 +24,7 @@ ESP32-S3 firmware for reading RC PWM throttle input and driving four DShot ESC o
 ![Bench test setup](images/bench-setup.jpg)
 
 - ESP32-S3 development board
+  - **Note:** ESP32-S3 is required due to its improved RMT peripheral with 4 dedicated TX channels and better sync manager support for simultaneous multi-channel DShot output. The original ESP32's RMT peripheral has limitations when using 4+ synchronized TX channels.
 - RC receiver with PWM output (tested with RadioMaster ER5C V2)
 - Four DShot-capable ESCs (tested with AM32 firmware)
 - Four BLDC motors
